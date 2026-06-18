@@ -1,14 +1,30 @@
 package com.CellPhoneSalon.model;
 
+import jakarta.persistence.*;
 import java.util.Date;
 
+@Entity
+@Table(name = "transactions")
 public class Transaction {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name = "user_id", nullable = false)
     private int userId;
-    private String type; // "replenishment" или "expense"
+
+    @Column(nullable = false)
+    private String type;
+
+    @Column(nullable = false)
     private double amount;
+
     private String description;
-    private String category; // "tariff", "service", "product", "other"
+
+    @Column(nullable = false)
+    private String category;
+
+    @Temporal(TemporalType.TIMESTAMP)
     private Date date;
 
     public Transaction() {}
@@ -24,7 +40,6 @@ public class Transaction {
         this.date = date;
     }
 
-    // Геттеры и сеттеры
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public int getUserId() { return userId; }

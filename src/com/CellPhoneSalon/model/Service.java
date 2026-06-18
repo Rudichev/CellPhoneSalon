@@ -1,11 +1,26 @@
 package com.CellPhoneSalon.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "services")
 public class Service {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false)
     private String category;
-    private String type; // "paid" или "free"
+
+    @Column(nullable = false)
+    private String type;
+
     private double price;
+
+    @Column(name = "is_active")
     private boolean isActive;
 
     public Service() {}
@@ -19,7 +34,6 @@ public class Service {
         this.isActive = isActive;
     }
 
-    // Геттеры и сеттеры
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getName() { return name; }

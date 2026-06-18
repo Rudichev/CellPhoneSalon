@@ -1,11 +1,16 @@
 package com.CellPhoneSalon.service;
 
-import com.CellPhoneSalon.data.repositories.ProductRepository;
 import com.CellPhoneSalon.model.Product;
+import com.CellPhoneSalon.repository.ProductRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import java.util.List;
 
+@Service
 public class CatalogService {
-    private ProductRepository productRepository = new ProductRepository();
+
+    @Autowired
+    private ProductRepository productRepository;
 
     public List<Product> getAllProducts() {
         return productRepository.findAll();
@@ -20,6 +25,6 @@ public class CatalogService {
     }
 
     public Product getProductById(int id) {
-        return productRepository.findById(id);
+        return productRepository.findById(id).orElse(null);
     }
 }

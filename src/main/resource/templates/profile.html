@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .logo { font-size: 1.3rem; font-weight: bold; color: #1a73e8; }
+        .logo span { color: #34a853; }
+        .header-links a {
+            text-decoration: none;
+            color: #555;
+            margin-left: 15px;
+            font-weight: 500;
+        }
+        .header-links a:hover { color: #1a73e8; }
+        .logout-btn {
+            background: #dc3545;
+            color: white!important;
+            padding: 6px 14px;
+            border-radius: 6px;
+        }
+        .logout-btn:hover { background: #c82333!important; color: white!important; }
+        h1 { color: #1a73e8; margin-bottom: 20px; }
+        .profile-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+        .profile-card h3 { color: #1a73e8; font-size: 1.3rem; margin-bottom: 10px; }
+        .profile-card p { margin: 6px 0; color: #555; }
+        .profile-card .label { font-weight: 500; color: #333; }
+        h2 { color: #333; margin: 20px 0 15px; font-size: 1.2rem; }
+        .order-card {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 12px;
+            border-left: 4px solid #1a73e8;
+        }
+        .order-card .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .order-card .order-id { font-weight: bold; font-size: 1.1rem; }
+        .order-card .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-new { background: #fff3cd; color: #856404; }
+        .status-processing { background: #cce5ff; color: #004085; }
+        .status-delivered { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .order-card p { margin: 6px 0; color: #555; font-size: 0.95rem; }
+        .empty { text-align: center; padding: 30px; color: #888; }
+        .back-link { color: #1a73e8; text-decoration: none; display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">📱 <span>Cell</span>Shop</div>
+        <div class="header-links">
+            <a href="/">Главная</a>
+            <a href="/catalog">Каталог</a>
+            <a href="/order-sim">📦 Заказать SIM</a>
+            <a href="/" class="logout-btn" onclick="logout()">🚪 Выйти</a>
+        </div>
+    </div>
+
+    <h1>👤 Личный кабинет</h1>
+
+    <div class="profile-card" id="userInfo">
+        <h3>Загрузка...</h3>
+    </div>
+
+    <h2>📋 История заказов</h2>
+    <div id="ordersContainer"></div>
+
+    <a href="/" class="back-link">← На главную</a>
+</div>
+
+<script>
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!user) {
+        alert('Необходимо войти в систему');
+        window.location.href = '/login';
+    }
+
+
+    document.getElementById('userInfo').innerHTML = `
+        <h3>${user.fullName}</h3>
+        <p><span class="label">ID:</span> ${user.id}</p>
+        <p><span class="label">Телефон:</span> ${user.phone || 'Не указан'}</p>
+        <p><span class="label">Email:</span> ${user.email}</p>
+    `;
+
+
+    async function loadOrders() {
+        const container = document.getElementById('ordersContainer');
+        try {
+            const response = await fetch('/api/orders/user/' + user.id);
+            if (response.ok) {
+                const orders = await response.json();
+                if (orders.length === 0) {
+                    container.innerHTML = `<div class="empty">📭 У вас пока нет заказов</div>`;
+                    return;
+                }
+                container.innerHTML = orders.map(o => `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-id">Заказ #${o.id}</span>
+                            <span class="status status-${o.status}">${o.status}</span>
+                        </div>
+                        <p>📅 ${new Date(o.orderDate).toLocaleDateString()} ${new Date(o.orderDate).toLocaleTimeString()}</p>
+                        <p>💰 ${o.totalAmount} ₽</p>
+                        <p>📦 ${o.type === 'sim' ? 'SIM-карта' : 'Товары'}</p>
+                        <p>📍 ${o.deliveryAddress || 'Адрес не указан'}</p>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = `<div class="empty">❌ Ошибка загрузки заказов</div>`;
+            }
+        } catch (e) {
+            container.innerHTML = `<div class="empty">❌ Ошибка: ${e.message}</div>`;
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('user');
+        window.location.href = '/';
+    }
+
+    loadOrders();
+</script>
+
+</body>
+</html>

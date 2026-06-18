@@ -1,13 +1,32 @@
 package com.CellPhoneSalon.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "users")
 public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name = "full_name", nullable = false)
     private String fullName;
+
+    @Column(unique = true, nullable = false)
     private String phone;
+
+    @Column(unique = true, nullable = false)
     private String email;
+
+    @Column(nullable = false)
     private String password;
+
+    @Column(name = "passport_data")
     private String passportData;
+
     private String address;
+
 
     public User() {}
 
@@ -19,14 +38,6 @@ public class User {
         this.password = password;
     }
 
-    public User(int id, String fullName, String phone, String email, String password,
-                String passportData, String address) {
-        this(id, fullName, phone, email, password);
-        this.passportData = passportData;
-        this.address = address;
-    }
-
-    // Геттеры и сеттеры
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getFullName() { return fullName; }

@@ -1,21 +1,43 @@
 package com.CellPhoneSalon.model;
 
+import jakarta.persistence.*;
 import java.util.Date;
 
+@Entity
+@Table(name = "orders")
 public class Order {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name = "user_id", nullable = false)
     private int userId;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "order_date")
     private Date orderDate;
-    private String status; // "new", "processing", "delivered", "cancelled"
+
+    @Column(nullable = false)
+    private String status;
+
+    @Column(name = "total_amount")
     private double totalAmount;
+
+    @Column(name = "delivery_address")
     private String deliveryAddress;
+
+    @Column(name = "delivery_time")
     private String deliveryTime;
+
+    @Column(name = "delivery_cost")
     private double deliveryCost;
-    private String type; // "goods" или "sim"
+
+    @Column(nullable = false)
+    private String type;
 
     public Order() {}
 
-    // Геттеры и сеттеры
+
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public int getUserId() { return userId; }

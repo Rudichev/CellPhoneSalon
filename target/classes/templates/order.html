@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Заказ SIM-карты</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>📦 Заказ SIM-карты</h1>
+
+    <div class="header-menu">
+        <a href="/">← Главная</a>
+        <a href="/catalog">📱 Каталог</a>
+        <a href="/profile">👤 Профиль</a>
+    </div>
+
+    <div class="order-form">
+        <h2>Данные для заказа</h2>
+
+        <div class="form-group">
+            <label>Паспортные данные (формат: 1234 567890)</label>
+            <input type="text" id="passport" placeholder="1234 567890">
+        </div>
+
+        <div class="form-group">
+            <label>Адрес доставки</label>
+            <input type="text" id="address" placeholder="г. Москва, ул. Примерная, д. 1">
+        </div>
+
+        <div class="form-group">
+            <label>Время доставки</label>
+            <input type="text" id="deliveryTime" placeholder="14:00-16:00">
+        </div>
+
+        <div class="form-group">
+            <label>ID тарифа (оставьте пустым для стандартного)</label>
+            <input type="text" id="tariffId" placeholder="1, 2 или 3">
+        </div>
+
+        <button onclick="createOrder()">Оформить заказ</button>
+    </div>
+
+    <div id="orderResult" style="display:none;" class="order-result"></div>
+</div>
+
+<script>
+
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!user) {
+        alert('Для оформления заказа необходимо войти в систему');
+        window.location.href = '/login';
+    }
+
+    async function createOrder() {
+        const passport = document.getElementById('passport').value;
+        const address = document.getElementById('address').value;
+        const deliveryTime = document.getElementById('deliveryTime').value;
+        const tariffId = document.getElementById('tariffId').value;
+
+        if (!passport || !address || !deliveryTime) {
+            alert('Заполните все обязательные поля');
+            return;
+        }
+
+        const orderData = {
+            userId: user.id,
+            passportData: passport,
+            address: address,
+            deliveryTime: deliveryTime,
+            tariffId: tariffId ? parseInt(tariffId) : null
+        };
+
+        try {
+            const response = await fetch('/api/orders/sim', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+
+            if (response.ok) {
+                const order = await response.json();
+                document.getElementById('orderResult').style.display = 'block';
+                document.getElementById('orderResult').innerHTML = `
+                    <h3>✅ Заказ успешно оформлен!</h3>
+                    <p><strong>Номер заказа:</strong> #${order.id}</p>
+                    <p><strong>Статус:</strong> ${order.status}</p>
+                    <p><strong>Стоимость доставки:</strong> ${order.deliveryCost} руб.</p>
+                    <p><strong>Адрес доставки:</strong> ${order.deliveryAddress}</p>
+                    <p><strong>Время доставки:</strong> ${order.deliveryTime}</p>
+                    <button onclick="window.location.href='/profile'">Посмотреть историю заказов</button>
+                `;
+            } else {
+                const error = await response.text();
+                alert('Ошибка: ' + error);
+            }
+        } catch (error) {
+            alert('Ошибка соединения: ' + error.message);
+        }
+    }
+</script>
+</body>
+</html>

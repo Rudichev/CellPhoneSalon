@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расходы</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 { color: #1a73e8; text-align: center; margin-bottom: 10px; }
+        .sub { text-align: center; color: #666; margin-bottom: 25px; }
+        .form-group { display: flex; gap: 10px; margin-bottom: 25px; }
+        .form-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        .form-group input:focus { border-color: #1a73e8; }
+        .form-group button {
+            padding: 12px 25px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .form-group button:hover { background: #1557b0; }
+        .stats {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .stats .total {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1a73e8;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .stats .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .stats .row:last-child { border-bottom: none; }
+        .stats .label { color: #555; }
+        .stats .value { font-weight: 500; }
+        .stats .value.tariff { color: #1a73e8; }
+        .stats .value.service { color: #34a853; }
+        .stats .value.product { color: #ff6d00; }
+        .stats .value.other { color: #ea4335; }
+        .no-data { text-align: center; color: #888; padding: 20px; }
+        .error { background: #f8d7da; color: #721c24; padding: 12px; border-radius: 8px; margin-bottom: 15px; display: none; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #1a73e8; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💰 Расходы</h1>
+    <p class="sub">Просмотр трат по месяцам</p>
+
+    <div class="error" id="errorMessage"></div>
+
+    <div class="form-group">
+        <input type="text" id="monthInput" placeholder="ГГГГ-ММ" value="2025-03">
+        <button onclick="loadExpenses()">Показать</button>
+    </div>
+
+    <div class="stats" id="statsContainer">
+        <div class="no-data">📊 Введите месяц и нажмите "Показать"</div>
+    </div>
+
+    <a href="/" class="back-link">← На главную</a>
+</div>
+
+<script>
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!user) {
+        alert('Необходимо войти в систему');
+        window.location.href = '/login';
+    }
+
+    async function loadExpenses() {
+        const month = document.getElementById('monthInput').value.trim();
+        const errorDiv = document.getElementById('errorMessage');
+        errorDiv.style.display = 'none';
+
+        if (!month) {
+            errorDiv.textContent = 'Введите месяц в формате ГГГГ-ММ';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        const container = document.getElementById('statsContainer');
+
+        try {
+            const response = await fetch(`/api/finance/expenses/${user.id}?month=${month}`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data.total === 0 && data.tariff === 0 && data.service === 0 && data.product === 0) {
+                    container.innerHTML = `<div class="no-data">📭 За ${month} расходов нет</div>`;
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="total">${data.total.toLocaleString()} ₽</div>
+                    <div class="row"><span class="label">📱 Тарифы</span><span class="value tariff">${data.tariff.toLocaleString()} ₽</span></div>
+                    <div class="row"><span class="label">🛠 Услуги</span><span class="value service">${data.service.toLocaleString()} ₽</span></div>
+                    <div class="row"><span class="label">📦 Товары</span><span class="value product">${data.product.toLocaleString()} ₽</span></div>
+                    <div class="row"><span class="label">📌 Прочее</span><span class="value other">${data.other.toLocaleString()} ₽</span></div>
+                `;
+            } else {
+                const text = await response.text();
+                errorDiv.textContent = text || 'Ошибка загрузки';
+                errorDiv.style.display = 'block';
+                container.innerHTML = `<div class="no-data">❌ Не удалось загрузить данные</div>`;
+            }
+        } catch (e) {
+            errorDiv.textContent = 'Ошибка соединения: ' + e.message;
+            errorDiv.style.display = 'block';
+            container.innerHTML = `<div class="no-data">❌ Ошибка: ${e.message}</div>`;
+        }
+    }
+
+
+    loadExpenses();
+</script>
+
+</body>
+</html>

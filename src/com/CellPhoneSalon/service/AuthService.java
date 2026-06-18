@@ -1,10 +1,15 @@
 package com.CellPhoneSalon.service;
 
-import com.CellPhoneSalon.data.repositories.UserRepository;
 import com.CellPhoneSalon.model.User;
+import com.CellPhoneSalon.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+@Service
 public class AuthService {
-    private UserRepository userRepository = new UserRepository();
+
+    @Autowired
+    private UserRepository userRepository;
 
     public User register(String fullName, String phone, String email, String password) throws Exception {
         if (userRepository.existsByEmail(email)) {
@@ -19,10 +24,8 @@ public class AuthService {
     }
 
     public User login(String email, String password) throws Exception {
-        User user = userRepository.findByEmail(email);
-        if (user == null) {
-            throw new Exception("Пользователь не найден");
-        }
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new Exception("Пользователь не найден"));
         if (!user.getPassword().equals(password)) {
             throw new Exception("Неверный пароль");
         }

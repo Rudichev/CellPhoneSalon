@@ -1,12 +1,29 @@
 package com.CellPhoneSalon.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "tariffs")
 public class Tariff {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false)
     private String name;
+
+    private String description;
+
+    @Column(name = "monthly_fee")
     private double monthlyFee;
-    private int internetQuota; // ГБ
+
+    @Column(name = "internet_quota")
+    private int internetQuota;
+
     private int minutes;
     private int sms;
+
+    @Column(name = "is_active")
     private boolean isActive;
 
     public Tariff() {}
@@ -22,11 +39,13 @@ public class Tariff {
         this.isActive = isActive;
     }
 
-    // Геттеры и сеттеры
+
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
     public double getMonthlyFee() { return monthlyFee; }
     public void setMonthlyFee(double monthlyFee) { this.monthlyFee = monthlyFee; }
     public int getInternetQuota() { return internetQuota; }

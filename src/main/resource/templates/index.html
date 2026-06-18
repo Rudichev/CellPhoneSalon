@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Салон сотовой связи</title>
+    <style>
+        /* Общие стили */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #1a73e8;
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* Шапка */
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+        .logo span { color: #34a853; }
+        .header-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header-links a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+        .header-links a:hover {
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+        .header-links .cart-link {
+            background: #1a73e8;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        .header-links .cart-link:hover {
+            background: #1557b0;
+        }
+        .user-info {
+            color: #1a73e8;
+            font-weight: 500;
+        }
+
+        /* Меню категорий */
+        .categories {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .categories button {
+            padding: 10px 24px;
+            border: 2px solid #1a73e8;
+            background: white;
+            color: #1a73e8;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .categories button:hover,
+        .categories button.active {
+            background: #1a73e8;
+            color: white;
+        }
+
+        /* Поиск */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .search-bar input:focus {
+            border-color: #1a73e8;
+        }
+        .search-bar button {
+            padding: 12px 30px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .search-bar button:hover {
+            background: #1557b0;
+        }
+
+        /* Товары */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+        .product-card .icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .product-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        .product-card .category {
+            color: #888;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .product-card .price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1a73e8;
+            margin: 10px 0;
+        }
+        .product-card .stock {
+            color: #34a853;
+            font-size: 0.9rem;
+        }
+        .product-card .stock.out { color: #ea4335; }
+        .product-card button {
+            width: 100%;
+            padding: 10px;
+            background: #34a853;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .product-card button:hover {
+            background: #2d9249;
+        }
+        .product-card button.in-cart {
+            background: #ffc107;
+            color: #333;
+        }
+
+        /* Блоки */
+        .section-title {
+            font-size: 1.5rem;
+            margin: 30px 0 20px;
+            color: #333;
+        }
+        .empty {
+            text-align: center;
+            padding: 50px;
+            color: #888;
+        }
+        .hidden { display: none; }
+
+        /* Адаптив */
+        @media (max-width: 768px) {
+            .header { flex-direction: column; text-align: center; }
+            .header-links { justify-content: center; }
+            .search-bar { flex-direction: column; }
+            .categories { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+
+    <div class="header">
+        <div class="logo">📱 <span>Cell</span>Shop</div>
+        <div class="header-links">
+            <a href="/">Главная</a>
+            <a href="/catalog">Каталог</a>
+            <a href="/services">Услуги</a>
+            <a href="/tariffs">Тарифы</a>
+            <a href="/cart" class="cart-link">🛒 Корзина <span id="cartCount">0</span></a>
+            <span class="user-info" id="userInfo">👤 Войти</span>
+        </div>
+    </div>
+
+
+    <h1>📱 Салон сотовой связи</h1>
+    <p class="subtitle">Смартфоны, тарифы, услуги и SIM-карты — всё в одном месте</p>
+
+
+    <div class="categories">
+        <button class="active" data-category="all">Все</button>
+        <button data-category="smartphone">📱 Смартфоны</button>
+        <button data-category="tablet">📟 Планшеты</button>
+        <button data-category="accessory">🎧 Аксессуары</button>
+        <button data-category="sim">📶 SIM-карты</button>
+    </div>
+
+
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Поиск товаров...">
+        <button onclick="searchProducts()">🔍 Найти</button>
+        <button onclick="clearSearch()" style="background:#666;">Сброс</button>
+    </div>
+
+
+    <h2 class="section-title">🔥 Популярные товары</h2>
+    <div id="productsContainer" class="product-grid"></div>
+
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap:15px; margin-top:40px;">
+        <a href="/order-sim" style="background:#1a73e8; color:white; padding:20px; border-radius:12px; text-decoration:none; text-align:center; font-weight:bold;">
+            📦 Заказать SIM-карту
+        </a>
+        <a href="/expenses" style="background:#34a853; color:white; padding:20px; border-radius:12px; text-decoration:none; text-align:center; font-weight:bold;">
+            💰 Расходы
+        </a>
+        <a href="/profile" style="background:#ff6d00; color:white; padding:20px; border-radius:12px; text-decoration:none; text-align:center; font-weight:bold;">
+            👤 Личный кабинет
+        </a>
+        <a href="/support" style="background:#ea4335; color:white; padding:20px; border-radius:12px; text-decoration:none; text-align:center; font-weight:bold;">
+            🆘 Поддержка
+        </a>
+    </div>
+
+</div>
+
+<script>
+    const products = [
+        { id: 1, name: 'iPhone Z Pro', category: 'smartphone', price: 99999, stock: 10, icon: '📱' },
+        { id: 2, name: 'Vivo Y31', category: 'smartphone', price: 16500, stock: 15, icon: '📱' },
+        { id: 3, name: 'Xiaomi Pad 6', category: 'tablet', price: 34999, stock: 8, icon: '📟' },
+        { id: 4, name: 'Наушники AirPods Pro', category: 'accessory', price: 14999, stock: 20, icon: '🎧' },
+        { id: 5, name: 'Чехол титановый', category: 'accessory', price: 5000, stock: 50, icon: '🛡️' },
+        { id: 6, name: 'SIM-карта с тарифом', category: 'sim', price: 299, stock: 100, icon: '📶' },
+        { id: 7, name: 'Зарядное устройство 220W', category: 'accessory', price: 2999, stock: 30, icon: '🔌' },
+        { id: 8, name: 'Google Pixel 7', category: 'smartphone', price: 54999, stock: 5, icon: '📱' }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+
+    function displayProducts(list) {
+        const container = document.getElementById('productsContainer');
+        if (!list || list.length === 0) {
+            container.innerHTML = `<div class="empty">😕 Товары не найдены</div>`;
+            return;
+        }
+        container.innerHTML = list.map(p => `
+            <div class="product-card" onclick="showProduct(${p.id})">
+                <div class="icon">${p.icon}</div>
+                <h3>${p.name}</h3>
+                <div class="category">${p.category}</div>
+                <div class="price">${p.price.toLocaleString()} ₽</div>
+                <div class="stock ${p.stock < 5 ? 'out' : ''}">${p.stock > 0 ? '✅ В наличии: ' + p.stock + ' шт.' : '❌ Нет в наличии'}</div>
+                <button onclick="event.stopPropagation(); addToCart(${p.id})"
+                        class="${cart.find(c => c.id === p.id) ? 'in-cart' : ''}">
+                    ${cart.find(c => c.id === p.id) ? '✅ В корзине' : '🛒 В корзину'}
+                </button>
+            </div>
+        `).join('');
+    }
+
+
+    function filterByCategory(category) {
+        document.querySelectorAll('.categories button').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`.categories button[data-category="${category}"]`)?.classList.add('active');
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        let filtered = products;
+        if (category !== 'all') filtered = filtered.filter(p => p.category === category);
+        if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
+        displayProducts(filtered);
+    }
+
+    document.querySelectorAll('.categories button').forEach(btn => {
+        btn.addEventListener('click', () => filterByCategory(btn.dataset.category));
+    });
+
+    function searchProducts() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const active = document.querySelector('.categories button.active');
+        const category = active ? active.dataset.category : 'all';
+        let filtered = products;
+        if (category !== 'all') filtered = filtered.filter(p => p.category === category);
+        if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
+        displayProducts(filtered);
+    }
+
+    function clearSearch() {
+        document.getElementById('searchInput').value = '';
+        filterByCategory('all');
+    }
+
+
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        if (!product || product.stock === 0) return alert('Товара нет в наличии');
+        if (cart.find(c => c.id === productId)) {
+            alert('Товар уже в корзине');
+            return;
+        }
+        cart.push({ id: product.id, name: product.name, price: product.price, icon: product.icon, quantity: 1 });
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        displayProducts(getCurrentList());
+    }
+
+    function getCurrentList() {
+        const active = document.querySelector('.categories button.active');
+        const category = active ? active.dataset.category : 'all';
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        let filtered = products;
+        if (category !== 'all') filtered = filtered.filter(p => p.category === category);
+        if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
+        return filtered;
+    }
+
+    function updateCartCount() {
+        document.getElementById('cartCount').textContent = cart.length;
+    }
+
+    function showProduct(id) {
+        const p = products.find(x => x.id === id);
+        alert(`📱 ${p.name}\nКатегория: ${p.category}\nЦена: ${p.price.toLocaleString()} ₽\nВ наличии: ${p.stock} шт.`);
+    }
+
+
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (user) {
+        document.getElementById('userInfo').textContent = `👤 ${user.fullName}`;
+        document.getElementById('userInfo').style.cursor = 'pointer';
+        document.getElementById('userInfo').onclick = () => window.location.href = '/profile';
+    } else {
+        document.getElementById('userInfo').innerHTML = '<a href="/login" style="color:#1a73e8; text-decoration:none;">👤 Войти</a>';
+    }
+
+
+    updateCartCount();
+    displayProducts(products);
+
+
+    localStorage.setItem('products', JSON.stringify(products));
+</script>
+
+</body>
+</html>
